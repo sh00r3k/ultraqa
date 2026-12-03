@@ -1,0 +1,15 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!src/**
+!vendor/
+!vendor/agentkit/
+!vendor/agentkit/pyproject.toml
+!vendor/agentkit/README.md
+!vendor/agentkit/src/
+!vendor/agentkit/src/**
+**/__pycache__/
+**/*.py[cod]

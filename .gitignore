@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtualenvs / uv
+.venv/
+.uv/
+
+# Env / secrets (env.example is committed; real .env is not)
+.env
+.env.*
+!env.example
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Browser crawler
+browser/node_modules/
+
+# OS / editor / agent
+.DS_Store
+*.swp
+.claude/

@@ -1,0 +1,84 @@
+[project]
+name = "ultraqa-agent"
+version = "0.1.0"
+description = "Specification-driven QA sweeps for development environments."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "sh00r3k", email = "sh00r3k@gmail.com" }
+]
+keywords = ["agent", "qa", "testing", "langgraph", "react", "mcp", "browser"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: POSIX :: Linux",
+    "License :: OSI Approved :: Apache Software License",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "agentkit",
+    "langgraph>=0.2.50",
+    "apscheduler>=3.10",
+    "httpx>=0.27",
+    # Discover browser tool schemas over MCP.
+    "langchain-mcp-adapters>=0.1",
+    # Optional Langfuse tracing (off by default).
+    "langfuse>=2.50,<3",
+]
+
+[project.scripts]
+ultraqa-agent = "ultraqa_agent.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ultraqa_agent"]
+
+# agentkit is vendored in-repo (no PyPI release); install from the local path.
+[tool.uv.sources]
+agentkit = { path = "vendor/agentkit", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "asgi-lifespan>=2.1",
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["**/static/**", "**/templates/**", "vendor/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S104", "B017"]
+"**/conftest.py" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+namespace_packages = true
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*", "*.tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+testpaths = ["tests"]
