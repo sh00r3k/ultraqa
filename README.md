@@ -1,9 +1,7 @@
 # ultraQA
 
 [![CI](https://github.com/sh00r3k/ultraqa/actions/workflows/ci.yml/badge.svg)](https://github.com/sh00r3k/ultraqa/actions/workflows/ci.yml)
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)](https://github.com/sh00r3k/ultraqa/blob/main/pyproject.toml)
-[![Ruff](https://img.shields.io/badge/lint-Ruff-261230)](https://github.com/sh00r3k/ultraqa/actions/workflows/ci.yml)
-[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green)](https://github.com/sh00r3k/ultraqa/blob/main/LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 ultraQA is an open-source QA agent for development environments. It runs
 bounded sweeps against a system under test (SUT), compares observations with
@@ -13,24 +11,15 @@ bundled route catalog is an example for a Telegram Mini App. Adapt
 
 ## Architecture
 
-```text
-[SUT spec files] -> [Postgres spec index] <- [spec_lookup (read-only)]
-                                                   ^
-                                                   |
-[Sweep] -> [Bounded ReAct loop] <---------> [Tool calls and observations]
-                   |                               |
-                   |                         [HTTP request]
-                   |                               |
-                   |                       [Fail-closed guard]
-                   |                        | host:port allowlist
-                   |                        | method and route policy
-                   |                        +--> deny or forward to dev SUT
-                   v
-          [Findings and coverage]
-
-[Standalone Playwright crawler] -> [Dev UI]
-              |
-              +------------------> [Findings and coverage API]
+```mermaid
+flowchart LR
+    Specs["Specification files"] --> Index["Postgres spec index"]
+    Index --> Tool["spec_lookup"]
+    Tool --> Loop["Bounded QA sweep"]
+    Loop --> Guard["Method, route and host policy"]
+    Guard --> SUT["Development application"]
+    Loop --> Findings["Findings and coverage"]
+    Browser["Standalone Playwright crawler"] --> SUT
 ```
 
 - Startup requires `ENV=dev` and an explicit host-and-port allowlist. The HTTP
@@ -89,5 +78,18 @@ uv run --locked ruff format --check src tests
 uv run --locked mypy src
 uv run --locked pytest tests -q
 ```
+
+## Design Decisions & Trade-offs
+
+The sweep needs both an observation and a spec passage to support a finding. Indexing the spec adds an ingestion step but gives reviewers a reference they can check. A bounded episode caps spend and work per run. The standalone crawler has its own network path, so its environment needs independent egress controls.
+
+## Reproducible verification
+
+Run from the repository root. [Source revision `e3b7a3f`](https://github.com/sh00r3k/ultraqa/tree/e3b7a3fcf1edc70f5afacb9bd7791a5cfdc529c3) · [CI recipe](.github/workflows/ci.yml) · [Passing run](https://github.com/sh00r3k/ultraqa/actions/runs/47220929595)
+
+| Check | Command | Expected result |
+| --- | --- | --- |
+| Offline test cases (Python 3.12, after `uv sync --locked --python 3.12`) | `uv run --locked pytest tests -q` | 72 cases including parameterized severity values |
+| Type contracts | `uv run --locked mypy src` | Exit 0 |
 
 See the [Apache 2.0 license](LICENSE).
